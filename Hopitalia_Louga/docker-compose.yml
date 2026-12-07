@@ -1,0 +1,78 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: hopitalia-louga-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: louga
+      POSTGRES_PASSWORD: louga123
+      POSTGRES_DB: louga_db
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - hopitalia-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U louga -d louga_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: hopitalia-louga-pgadmin
+    restart: unless-stopped
+    environment:
+      PGADMIN_DEFAULT_EMAIL: louga@gmail.com
+      PGADMIN_DEFAULT_PASSWORD: louga123
+    ports:
+      - "5050:80"
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - hopitalia-net
+
+  backend:
+    image: sadhub/hopitalia-louga-backend:latest
+    container_name: hopitalia-louga-backend
+    ports:
+      - "8080:8080"
+    restart: unless-stopped
+    build:
+      context: ./backend
+      args:
+        HOPITAL: louga
+    # La connexion à la base est définie dans application-louga.yml du backend :
+    # jdbc:postgresql://hopitalia-louga-postgres:5432/louga_db (louga / louga123)
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - hopitalia-net
+
+  frontend:
+    image: sadhub/hopitalia-louga-frontend:latest
+    container_name: hopitalia-louga-frontend
+    ports:
+      - "80:80"
+    restart: unless-stopped
+    build:
+      context: ./frontend
+      args:
+        HOPITAL: louga
+    depends_on:
+      - backend
+    networks:
+      - hopitalia-net
+
+volumes:
+  postgres_data:
+  pgadmin_data:
+
+networks:
+  hopitalia-net:
+    driver: bridge
