@@ -78,7 +78,7 @@ ON CONFLICT (code_specialite) DO NOTHING;
 
 -- 5. Agent admin (compte système : rôle SUPER_ADMIN uniquement, plus ADMINISTRATEUR)
 INSERT INTO agent (code_agent, nom, prenom, login, mot_de_passe, est_bloquer, libelle_type, date_maj, specialite_id)
-SELECT 'ADMIN', 'ADMIN', 'Administrateur', 'admin',
+SELECT 'ADMIN', 'ADMIN', 'Administrateur', 'admin123',
        '$2a$10$N4dpkWCHxnIXMoH68NMIDuHRw15mM9dXFxQG6Zba6pqg/ci8DvYdO',
        false, 'ADMINISTRATION', CURRENT_DATE, sp.id
 FROM specialite sp
